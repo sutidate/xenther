@@ -1,0 +1,11 @@
+XENTHER: Code Adventure
+Copyright (c) 2026 XENTHER. All rights reserved.
+
+สงวนลิขสิทธิ์ อนุญาตให้เปิดเล่นจากหน้าเว็บนี้ได้โดยไม่มีค่าใช้จ่าย
+ห้ามคัดลอก ดัดแปลง แจกจ่ายต่อ หรือนำเกมหรือส่วนใดส่วนหนึ่งของเกมไปวางที่อื่น โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร
+
+You may play the game on this website free of charge. You may not copy, modify, redistribute or
+re-host the game or any part of it without written permission.
+
+This notice does not cover the third-party parts inside the game (Godot Engine, its libraries and
+the fonts). They keep their own licenses, listed in licenses.txt.

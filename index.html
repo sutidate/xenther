@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+<title>XENTHER</title>
+<style>
+html, body { margin: 0; height: 100%; background: #fcf5e3; overflow: hidden; touch-action: none; }
+#canvas { display: block; outline: none; }
+#boot {
+	position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+	background: #fcf5e3; color: #23364d; font-family: "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif; text-align: center; padding: 0 24px;
+}
+#boot h1 { margin: 0; color: #0f766e; font-size: clamp(44px, 9vw, 76px); letter-spacing: .04em; }
+#boot p { margin: 0; font-size: 19px; line-height: 1.6; }
+#bar { width: min(420px, 80vw); height: 16px; accent-color: #0f766e; }
+#boot.failed #bar { display: none; }
+#boot.failed #note { background: #fff; border: 3px solid #b3261e; border-radius: 14px; padding: 14px 18px; }
+#boot footer { position: absolute; bottom: 14px; font-size: 14px; }
+#boot footer a { color: inherit; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="boot">
+	<h1>XENTHER</h1>
+	<p>ปริศนาเรือกระดาษเจ็ดกลีบ</p>
+	<progress id="bar" aria-label="กำลังโหลด"></progress>
+	<p id="note" role="status">กำลังเปิดเกม… ครั้งแรกอาจใช้เวลาสักครู่<br>ถ้าแถบหยุดนิ่ง เกมกำลังเตรียมภาพ อย่าเพิ่งปิดหน้านี้นะ</p>
+	<footer>© 2026 XENTHER สงวนลิขสิทธิ์ · <a href="licenses.txt" target="_blank">ส่วนประกอบของผู้อื่น</a></footer>
+</div>
+<noscript>เกมนี้ต้องเปิดใช้ JavaScript</noscript>
+<script>
+// The engine prepares its 3D shaders for every kind of light, which took browsers on Windows most of the first loading time.
+// This game has no spot or area lights, baked light or fog, so switch those parts off with the engine's own defines.
+// tools/build_web.ps1 stops if the game starts to use one of them.
+(() => {
+	const unused = ["DISABLE_LIGHT_SPOT", "DISABLE_LIGHT_AREA", "DISABLE_LIGHTMAP", "DISABLE_FOG"];
+	const gl = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	if (!gl) return;
+	const original = gl.shaderSource;
+	window.trimmedShaders = 0;
+	gl.shaderSource = function (shader, source) {
+		if (source.includes("#define BASE_PASS\n") && source.includes("DISABLE_LIGHT_SPOT")) {
+			const add = unused.filter(d => !source.includes(`#define ${d}\n`)).map(d => `#define ${d}\n`).join("");
+			source = source.replace("#define BASE_PASS\n", "#define BASE_PASS\n" + add);
+			if (add) window.trimmedShaders++;
+		}
+		return original.call(this, shader, source);
+	};
+})();
+</script>
+<script>
+// The engine is stored compressed as index.wasm.bin. Unpack it while it downloads.
+(() => {
+	const original = window.fetch;
+	window.fetch = (url, options) => {
+		if (!String(url).endsWith("index.wasm")) return original(url, options);
+		if (!window.DecompressionStream) return Promise.reject(new Error("DecompressionStream"));
+		return original(url + ".bin", options).then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } }) : r);
+	};
+})();
+</script>
+<script src="index.js"></script>
+<script>
+const boot = document.getElementById("boot"), bar = document.getElementById("bar"), note = document.getElementById("note");
+function fail(reason) {
+	console.error(reason);
+	boot.classList.add("failed");
+	note.textContent = "เปิดเกมไม่ได้ ลองใช้ Chrome, Edge หรือ Firefox รุ่นใหม่ (" + (reason && reason.message || reason) + ")";
+}
+const missing = Engine.getMissingFeatures({ threads: false });
+if (location.protocol === "file:") {
+	fail("ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ ใช้ Play-Web.bat");
+} else if (missing.length) {
+	fail(missing.join(", "));
+} else {
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":939952,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+		onProgress: (now, total) => { if (now > 0 && total > 0) { bar.max = total; bar.value = now; } },
+	}).then(() => boot.remove(), fail);
+}
+</script>
+</body>
+</html>
+
