@@ -25,12 +25,18 @@ html, body { margin: 0; height: 100%; background: #6cc1f2; overflow: hidden; tou
 #boot.failed #note { background: #fff; border: 3px solid #b3261e; border-radius: 14px; padding: 14px 18px; }
 #boot footer { position: absolute; bottom: 12px; font-size: 14px; background: #ffffffd9; border-radius: 12px; padding: 3px 12px; }
 #boot footer a { color: inherit; }
+#landscape {display:none}
+@media (orientation:portrait) and (pointer:coarse) {
+ #landscape {display:block;position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:10;border:2px solid white;border-radius:24px;background:#123a7c;color:white;padding:9px 16px;font:600 15px sans-serif;white-space:nowrap}
+ #landscape[hidden] {display:none}
+}
 </style>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
 </head>
 <body>
+<button id="landscape" onclick="this.hidden=true">หมุนจอแนวนอน · Rotate for play ×</button>
 <canvas id="canvas"></canvas>
 <div id="boot">
 	<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -100,7 +106,7 @@ if (location.protocol === "file:") {
 } else if (missing.length) {
 	fail(missing.join(", "));
 } else {
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2114240,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3387552,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress: (now, total) => { if (now > 0 && total > 0) { bar.max = total; bar.value = now; } },
 	}).then(() => boot.remove(), fail);
 }
